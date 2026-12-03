@@ -779,7 +779,7 @@ function renderLista() {
 }
 function renderArquivos() {
   $('#filters').innerHTML = ''; $('#legend').hidden = true;
-  $('#view').innerHTML = '<a class="arq-pasta" href="https://drive.google.com/drive/folders/' + esc(dev.pasta) + '" target="_blank" rel="noopener"><b>Pasta completa no Drive</b><span>Book, imagens, vídeos, tabelas, plantas e todo o material de ' + esc(dev.nome) + '</span><em>Abrir pasta ↗</em></a><h3 class="arq-h">Acesso rápido</h3><div class="arq">' + dev.arquivos.map((a) => '<a href="' + esc(a.u) + '" target="_blank" rel="noopener"><span>' + esc(a.t) + '</span><small>PDF · abrir ↗</small></a>').join('') + '</div>';
+  $('#view').innerHTML = '<a class="arq-pasta" href="https://drive.google.com/drive/folders/' + esc(dev.pasta) + '" target="_blank" rel="noopener"><b>Pasta completa no Drive</b><span>Book, imagens, vídeos, plantas e todo o material de ' + esc(dev.nome) + '</span><em>Abrir pasta ↗</em></a><h3 class="arq-h">Acesso rápido</h3><div class="arq">' + dev.arquivos.map((a) => '<a href="' + esc(a.u) + '" target="_blank" rel="noopener"><span>' + esc(a.t) + '</span><small>PDF · abrir ↗</small></a>').join('') + '</div>';
 }
 function renderAll() {
   renderStats();
