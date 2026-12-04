@@ -180,6 +180,10 @@ a.card-dev:active { transform: translateY(1px); }
 .pill { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 700; margin-top: 8px; }
 .facts { color: var(--muted); font-size: 13px; margin: 4px 0 0; }
 .price-box { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); }
+.share { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+.share button { flex: 1 1 150px; padding: 12px 14px; font: inherit; font-weight: 700; font-size: 14px; border-radius: 12px; cursor: pointer; border: 1.5px solid #1fa855; }
+.share .wa { background: #1fa855; color: #fff; }
+.share .tx { background: transparent; color: #1fa855; }
 .price-label { font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin: 0; }
 .price { font-family: var(--font-display); font-weight: 600; font-size: 2.4rem; line-height: 1.1; margin: 2px 0 0; font-variant-numeric: tabular-nums; }
 .price-note { margin: 12px 0 0; font-size: 13px; color: var(--muted); }
@@ -816,6 +820,7 @@ function sheetHtml(u) {
     '<span class="pill"><i class="dot ' + u.s + '"></i>' + st.label + '</span>' +
     '<p class="facts num">' + [u.a ? m2(u.a) : '', u.g ? (u.fl === 0 ? 'Térreo' : u.fl + 'º andar') + ' · Final ' + (u.fi < 10 ? '0' : '') + u.fi : '', u.vi ? 'Vista: ' + u.vi : '', u.so ? 'Sol da ' + u.so.toLowerCase() : ''].filter(Boolean).join(' · ') + '</p></div>' +
     '<button type="button" class="close" id="sheet-close" aria-label="Fechar">×</button></div>';
+  if (ADMIN && u.s !== 'vendida') h += '<div class="share"><button type="button" class="wa" id="share-wa">Enviar no WhatsApp (com planta)</button><button type="button" class="tx" id="share-tx">Só o texto</button></div>';
   if (u.s !== 'vendida' && u.p) {
     const p = u.p;
     h += '<div class="price-box"><p class="price-label">' + (p.dc ? 'Valor final (com desconto Feirão)' : 'Valor total') + '</p><p class="price">' + brl2.format(p.t) + '</p>' + (dev.lin && p.v && p.v.length
@@ -853,6 +858,50 @@ function sheetHtml(u) {
   if (!idxs.length) h += '<div class="plan-empty">A planta desta unidade ainda não foi adicionada.</div>';
   return h + '</div>';
 }
+// Botão de compartilhar: só aparece no aparelho do Luis (abrir o site uma vez com #luis-compartilhar; #sem-compartilhar desliga).
+const ADMIN = (() => {
+  try {
+    const h = location.hash.slice(1);
+    if (h === 'luis-compartilhar') { localStorage.setItem('bild:admin', '1'); history.replaceState(null, '', location.pathname + location.search); }
+    else if (h === 'sem-compartilhar') { localStorage.removeItem('bild:admin'); history.replaceState(null, '', location.pathname + location.search); }
+    return localStorage.getItem('bild:admin') === '1';
+  } catch (e) { return false; }
+})();
+function textoUnidade(u) {
+  const L = ['*' + dev.nome + ' · ' + label(u) + '*'];
+  const f = [u.a ? m2(u.a) : '', u.g ? (u.fl === 0 ? 'Térreo' : u.fl + 'º andar') + ' · Final ' + (u.fi < 10 ? '0' : '') + u.fi : '', u.vi ? 'Vista: ' + u.vi : '', u.so ? 'Sol da ' + u.so.toLowerCase() : ''].filter(Boolean).join(' · ');
+  if (f) L.push(f);
+  if (u.s !== 'livre') L.push('(' + STATUS[u.s].label + ': confirmar disponibilidade)');
+  const p = u.p;
+  if (p) {
+    L.push('', '*' + (p.dc ? 'Valor final (com desconto Feirão)' : 'Valor total') + ': ' + brl2.format(p.t) + '*');
+    if (p.dc) L.push('Valor de tabela ' + brl2.format(p.tb) + ' · Desconto Feirão − ' + brl2.format(p.dc));
+    if (dev.lin && p.v && p.v.length) {
+      L.push('', 'Condições de pagamento:');
+      dev.lin.forEach((l, i) => L.push('• ' + l[0] + (l[1] ? ' (' + l[1] + ')' : '') + ': ' + (l[2] > 1 ? l[2] + ' × ' : '') + brl2.format(p.v[i])));
+    }
+  } else if (u.s === 'livre') L.push('', 'Valor: consultar.');
+  if (dev.entrega) L.push('', 'Entrega prevista: ' + dev.entrega);
+  L.push('Tabela de ' + (dev.tmes || 'dezembro') + ' de 2026 · valores sujeitos a alteração e disponibilidade.');
+  return L.join('\n');
+}
+async function compartilhar(soTexto) {
+  const u = current;
+  if (!u) return;
+  const txt = textoUnidade(u);
+  registrar('compartilhar', { dev: dev.nome, unidade: label(u) });
+  if (!soTexto) {
+    try {
+      const idxs = u.pm || (u.pl != null ? [u.pl] : []), files = [];
+      for (const i of idxs.slice(0, 3)) {
+        const pl = dev.plantas[i];
+        if (pl && pl.src) { const b = await (await fetch(pl.src)).blob(); files.push(new File([b], (dev.id + '-' + label(u)).replace(/[^\w-]+/g, '-') + (files.length ? '-' + (files.length + 1) : '') + '.jpg', { type: 'image/jpeg' })); }
+      }
+      if (files.length && navigator.canShare && navigator.canShare({ files: files })) { await navigator.share({ files: files, text: txt }); return; }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank');
+}
 function openSheet(k) {
   const u = unitByKey.get(k);
   if (!u) return;
@@ -864,6 +913,7 @@ function openSheet(k) {
   $('#panel').scrollTop = 0;
   $('#sheet-close').focus();
   document.querySelectorAll('#panel .plan-open').forEach((b) => b.addEventListener('click', () => openLightbox(u, +b.dataset.i)));
+  if ($('#share-wa')) { $('#share-wa').addEventListener('click', () => compartilhar(false)); $('#share-tx').addEventListener('click', () => compartilhar(true)); }
 }
 function closeSheet() {
   $('#sheet').hidden = true;
