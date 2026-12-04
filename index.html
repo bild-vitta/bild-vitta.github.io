@@ -867,6 +867,10 @@ const ADMIN = (() => {
     return localStorage.getItem('bild:admin') === '1';
   } catch (e) { return false; }
 })();
+{ // 5 toques seguidos em "Olá, nome" liga/desliga o botão de compartilhar neste aparelho
+  let n = 0, t0 = 0; const w = $('#who-name');
+  if (w) w.addEventListener('click', () => { const now = Date.now(); n = now - t0 < 1500 ? n + 1 : 1; t0 = now; if (n >= 5) { n = 0; try { if (localStorage.getItem('bild:admin') === '1') localStorage.removeItem('bild:admin'); else localStorage.setItem('bild:admin', '1'); } catch (e) { /* segue */ } location.reload(); } });
+}
 function textoUnidade(u) {
   const L = ['*' + dev.nome + ' · ' + label(u) + '*'];
   const f = [u.a ? m2(u.a) : '', u.g ? (u.fl === 0 ? 'Térreo' : u.fl + 'º andar') + ' · Final ' + (u.fi < 10 ? '0' : '') + u.fi : '', u.vi ? 'Vista: ' + u.vi : '', u.so ? 'Sol da ' + u.so.toLowerCase() : ''].filter(Boolean).join(' · ');
