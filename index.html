@@ -309,10 +309,10 @@ html.tema-vitta .card-dev, html.tema-vitta form.card, html.tema-vitta #dev { box
 
 /* Computador: espelho largo, como no Nave */
 .nv-name, .nv-units { display: none; }
-@media (min-width: 1024px) {
+@media (min-width: 720px) {
   .wrap { max-width: 1240px; }
   #home .brandmark { justify-content: flex-start; }
-  .cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(236px, 1fr)); gap: 18px; }
   .card-dev { background: #fff; border-radius: 10px; padding: 18px 18px 16px; gap: 0; display: flex; flex-direction: column; box-shadow: 0 2px 8px rgba(110, 30, 0, 0.22); transition: transform .15s, box-shadow .15s; }
   .card-dev:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(110, 30, 0, 0.3); }
   .card-dev.has-foto { padding-top: 18px; overflow: visible; }
@@ -335,9 +335,6 @@ html.tema-vitta .card-dev, html.tema-vitta form.card, html.tema-vitta #dev { box
   .nv-c b { display: inline; margin: 0; font-size: 13px; }
   .card-dev .card-foot { display: none; }
   #dev { padding: 22px 28px 30px; border-radius: 22px; }
-  #dev .devhead:has(.devfoto:not([hidden])) { display: grid; grid-template-columns: minmax(0, 440px) minmax(0, 1fr); column-gap: 36px; align-content: center; padding: 28px 32px; }
-  #dev .devhead:has(.devfoto:not([hidden])) .devfoto { grid-column: 1; grid-row: 1 / span 5; margin: -28px 0 -28px -32px; aspect-ratio: auto; height: calc(100% + 56px); min-height: 260px; }
-  #dev .devhead:has(.devfoto:not([hidden])) > :not(.devfoto) { grid-column: 2; }
   #dev .tabs, #dev .tabs.t3 { display: flex; gap: 30px; background: none; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 0; margin-top: 22px; }
   #dev .tabs button { padding: 12px 2px; border-radius: 0; background: none !important; color: var(--muted) !important; border-bottom: 3px solid transparent; margin-bottom: -1px; font-size: 16px; }
   #dev .tabs button[aria-pressed="true"] { color: var(--ink) !important; border-bottom-color: #ea5b00; }
@@ -360,6 +357,11 @@ html.tema-vitta .card-dev, html.tema-vitta form.card, html.tema-vitta #dev { box
   #dev .book, #dev .book-dl { max-width: 520px; }
   .sheet { align-items: center; }
   .panel { border-radius: 18px; max-width: 640px; max-height: 88%; }
+}
+@media (min-width: 900px) {
+  #dev .devhead:has(.devfoto:not([hidden])) { display: grid; grid-template-columns: minmax(0, 440px) minmax(0, 1fr); column-gap: 36px; align-content: center; padding: 28px 32px; }
+  #dev .devhead:has(.devfoto:not([hidden])) .devfoto { grid-column: 1; grid-row: 1 / span 5; margin: -28px 0 -28px -32px; aspect-ratio: auto; height: calc(100% + 56px); min-height: 260px; }
+  #dev .devhead:has(.devfoto:not([hidden])) > :not(.devfoto) { grid-column: 2; }
 }
 
 /* Aba Terceiros: layout do site Revendas BILD */
