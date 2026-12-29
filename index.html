@@ -275,6 +275,7 @@ h1.title { font-weight: 800; letter-spacing: -0.02em; font-size: 2.4rem; line-he
 .book-go { color: var(--accent); font-weight: 700; font-size: 13px; white-space: nowrap; }
 .book-dl { display: block; width: 100%; margin-top: 8px; padding: 10px 14px; font: inherit; font-weight: 700; font-size: 14px; color: var(--accent); background: transparent; border: 1.5px solid var(--accent); border-radius: 12px; cursor: pointer; }
 .book-dl:disabled { opacity: .6; cursor: default; }
+a.book-dl { text-align: center; text-decoration: none; box-sizing: border-box; }
 .bookbar .book-dl { width: auto; margin: 0; padding: 7px 12px; font-size: 13px; white-space: nowrap; }
 .devfoto { position: relative; margin: -20px -18px 16px; aspect-ratio: 16 / 10; background: var(--accent-soft); }
 .devfoto .foto { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -553,7 +554,7 @@ html.tema-vitta #dev { --luz: rgba(160,205,255,.55); box-shadow: 0 1px 2px rgba(
       <span class="book-tx"><b>Book do empreendimento</b><small id="dev-book-info"></small></span>
       <span class="book-go">Abrir →</span>
     </button>
-    <button type="button" class="book-dl" id="dev-book-dl" hidden>Baixar o book em PDF</button>
+    <a class="book-dl" id="dev-book-dl" target="_blank" rel="noopener" hidden>Abrir pasta no Drive</a>
 
     <div class="tabs" role="group" aria-label="Visualização">
       <button type="button" id="tab-espelho" data-view="espelho" aria-pressed="true">Espelho</button>
@@ -832,8 +833,9 @@ function route() {
     const bk = $('#dev-book');
     if (d.book) {
       $('#dev-book-info').textContent = d.book.pag + ' páginas · abre aqui mesmo · ' + Number(d.book.mb).toFixed(1).replace('.', ',') + ' MB';
-      bk.hidden = false; $('#dev-book-dl').hidden = !!d.book.nopdf; $('#book-dl').hidden = !!d.book.nopdf;
-    } else { bk.hidden = true; $('#dev-book-dl').hidden = true; }
+      bk.hidden = false; $('#book-dl').hidden = !!d.book.nopdf;
+    } else { bk.hidden = true; }
+    { const dl = $('#dev-book-dl'); dl.hidden = !d.pasta; if (d.pasta) dl.href = 'https://drive.google.com/drive/folders/' + d.pasta; }
     const df = $('#dev-foto');
     if (d.foto) {
       df.style.aspectRatio = d.asp || '';
@@ -918,7 +920,7 @@ function openBook() {
 }
 async function baixarBook() {
   if (!dev || !dev.book) return;
-  const btns = [$('#dev-book-dl'), $('#book-dl')], rot = btns.map((b) => b.textContent);
+  const btns = [$('#book-dl')], rot = btns.map((b) => b.textContent);
   const volta = () => btns.forEach((b, i) => { b.textContent = rot[i]; b.disabled = false; });
   btns.forEach((b) => { b.textContent = 'Preparando o PDF…'; b.disabled = true; });
   registrar('book-pdf', { dev: dev.nome });
@@ -944,7 +946,6 @@ function closeBook() {
 }
 $('#dev-book').addEventListener('click', openBook);
 $('#book-close').addEventListener('click', closeBook);
-$('#dev-book-dl').addEventListener('click', baixarBook);
 $('#book-dl').addEventListener('click', baixarBook);
 $('#book-pages').addEventListener('click', (e) => { if (e.target.closest('.bp')) $('#book-pages').classList.toggle('zoom'); });
 $('#gate-form').addEventListener('submit', (e) => {
