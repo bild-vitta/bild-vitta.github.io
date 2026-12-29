@@ -1110,20 +1110,22 @@ function sheetHtml(u) {
     '<p class="facts num">' + [u.a ? m2(u.a) : '', u.g ? (u.fl === 0 ? 'Térreo' : u.fl + 'º andar') + ' · Final ' + (u.fi < 10 ? '0' : '') + u.fi : '', u.vi ? 'Vista: ' + u.vi : '', u.so ? 'Sol da ' + u.so.toLowerCase() : ''].filter(Boolean).join(' · ') + '</p></div>' +
     '<button type="button" class="close" id="sheet-close" aria-label="Fechar">×</button></div>';
   if (ADMIN && u.s !== 'vendida') h += '<div class="share"><button type="button" class="wa" id="share-wa">Enviar no WhatsApp (com planta)</button><button type="button" class="tx" id="share-tx">Só o texto</button></div>';
+  let flow = '';
   if (u.s !== 'vendida' && u.p) {
     const p = u.p;
-    h += '<div class="price-box"><p class="price-label">' + (p.dc ? 'Valor final (com desconto Feirão)' : 'Valor total') + '</p><p class="price">' + brl2.format(p.t) + '</p>' + (dev.lin && p.v && p.v.length
-      ? '<table class="cond"><tbody>' + dev.lin.map((l, i) => condRow(l[0], l[1], l[2], p.v[i], p.t)).join('') + '</tbody></table>'
+    h += '<div class="price-box"><p class="price-label">' + (p.dc ? 'Valor final (com desconto Feirão)' : 'Valor total') + '</p><p class="price">' + brl2.format(p.t) + '</p></div>';
+    flow = '<div class="plan flow"><h3>Fluxo de pagamento</h3>' + (dev.lin && p.v && p.v.length
+      ? '<table class="cond" style="margin-top:0"><tbody>' + dev.lin.map((l, i) => condRow(l[0], l[1], l[2], p.v[i], p.t)).join('') + '</tbody></table>'
       : '<p class="price-note">Condições de pagamento: fale com ' + coord() + '.</p>');
-    if (p.dc) h += '<p class="price-note">Valor de tabela ' + brl2.format(p.tb) + ' · Desconto Feirão − ' + brl2.format(p.dc) + '</p>';
-    if (p.av) h += '<p class="price-note">Avaliação bancária: <b>' + brl2.format(p.av) + '</b></p>';
+    if (p.dc) flow += '<p class="price-note">Valor de tabela ' + brl2.format(p.tb) + ' · Desconto Feirão − ' + brl2.format(p.dc) + '</p>';
+    if (p.av) flow += '<p class="price-note">Avaliação bancária: <b>' + brl2.format(p.av) + '</b></p>';
     if (p.ra || p.ex) {
-      h += '<div class="income">' + (p.ra ? '<div><small>Renda atual</small><b>' + brl0.format(p.ra) + '</b></div>' : '') +
+      flow += '<div class="income">' + (p.ra ? '<div><small>Renda atual</small><b>' + brl0.format(p.ra) + '</b></div>' : '') +
         (p.rp ? '<div><small>Renda projetada</small><b>' + brl0.format(p.rp) + '</b></div>' : '') +
         (p.ex || []).map((x) => '<div><small>' + esc(x[0]) + '</small><b>' + brl0.format(x[1]) + '</b></div>').join('') + '</div>';
     }
-    if (u.s !== 'livre') h += '<p class="price-note">Unidade ' + st.label.toLowerCase() + ': confirme a disponibilidade com ' + coord() + ' antes de passar valores ao cliente.</p>';
-    h += '</div>';
+    if (u.s !== 'livre') flow += '<p class="price-note">Unidade ' + st.label.toLowerCase() + ': confirme a disponibilidade com ' + coord() + ' antes de passar valores ao cliente.</p>';
+    flow += '</div>';
   } else if (u.s === 'livre') {
     h += '<p class="pending">' + (dev.tabela ? 'Esta unidade não consta na tabela de ' + (dev.tmes || 'dezembro') + '.' : 'A tabela de preços deste empreendimento ainda não foi publicada aqui.') + ' Fale com ' + coord() + '.</p>';
   } else if (u.s === 'vendida') {
@@ -1145,7 +1147,7 @@ function sheetHtml(u) {
     }
   });
   if (!idxs.length) h += '<div class="plan-empty">A planta desta unidade ainda não foi adicionada.</div>';
-  return h + '</div>';
+  return h + '</div>' + flow;
 }
 // Botão de compartilhar: só aparece no aparelho do Luis (abrir o site uma vez com #luis-compartilhar; #sem-compartilhar desliga).
 const ADMIN = (() => {
